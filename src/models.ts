@@ -14,6 +14,15 @@ export function isPlausibleModelId(id: string): boolean {
   return MODEL_ID_PATTERN.test(id.trim());
 }
 
+// The models from before the effort setting, and the few after them that never got it
+// (https://platform.claude.com/docs/en/build-with-claude/effort). The API refuses it for these.
+const NO_EFFORT_PATTERN =
+  /^claude-(?:[23]|haiku-4-5|sonnet-4-5|opus-4-1|(?:opus|sonnet)-4-(?:0|\d{8}))(?!\d)/i;
+
+export function supportsEffort(model: string): boolean {
+  return !NO_EFFORT_PATTERN.test(model);
+}
+
 export interface ModelOptions {
   model?: string;
   fast?: boolean;

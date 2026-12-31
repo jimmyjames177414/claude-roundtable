@@ -104,12 +104,14 @@ describe("cli run - success paths", () => {
     const code = await run(deps);
     expect(code).toBe(0);
     expect(calls[0].model).toBe("claude-haiku-4-5-20251001");
+    expect(calls[0]).not.toHaveProperty("output_config"); // Haiku 4.5 has no effort setting
   });
 
   it("defaults to claude-sonnet-5 when no model flag is given", async () => {
     const { deps, calls } = createDeps({ args: ["some topic", "--rounds", "1"] });
     await run(deps);
     expect(calls[0].model).toBe("claude-sonnet-5");
+    expect(calls[0].output_config).toEqual({ effort: "low" });
   });
 
   it("adds one extra Moderator call when --judge is passed", async () => {

@@ -119,8 +119,9 @@ that gets rebuilt and resent each time.
 
 That makes the cost trivially predictable: `rounds × 2` calls, plus one more with
 `--judge`. The default `--rounds 3 --judge` is seven calls, each capped at 500 output
-tokens and requested at low effort. It also means the state you can see on screen is the
-entire state that exists. Kill it halfway and nothing is left behind.
+tokens and requested at low effort (Haiku 4.5, the `--fast` model, has no effort setting, so
+there it is left out). It also means the state you can see on screen is the entire state
+that exists. Kill it halfway and nothing is left behind.
 
 Output streams token by token, one colour per speaker: persona A cyan, persona B magenta,
 Moderator bold green.

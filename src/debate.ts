@@ -1,4 +1,4 @@
-import { CliError } from "./models";
+import { CliError, supportsEffort } from "./models";
 
 export const MODERATOR = "Moderator";
 const MAX_TOKENS = 500;
@@ -109,7 +109,7 @@ async function streamTurn(
     max_tokens: MAX_TOKENS,
     system,
     messages: [{ role: "user", content: userContent }],
-    output_config: { effort: "low" },
+    ...(supportsEffort(model) && { output_config: { effort: "low" as const } }),
   });
 
   let full = "";
