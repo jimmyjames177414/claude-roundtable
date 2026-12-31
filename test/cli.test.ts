@@ -5,7 +5,7 @@ import type { ChatClient, ChatStream, ChatStreamParams } from "../src/debate";
 
 const packageVersion = (createRequire(import.meta.url)("../package.json") as { version: string }).version;
 
-function createMockClient() {
+function createMockClient(stopReason = "end_turn") {
   const calls: ChatStreamParams[] = [];
   const client: ChatClient = {
     messages: {
@@ -19,7 +19,7 @@ function createMockClient() {
           },
           async finalMessage() {
             textHandler?.("ok");
-            return { content: [{ type: "text", text: "ok" }] };
+            return { content: [{ type: "text", text: "ok" }], stop_reason: stopReason };
           },
         };
         return stream;
@@ -119,6 +119,18 @@ describe("cli run - success paths", () => {
     const code = await run(deps);
     expect(code).toBe(0);
     expect(calls.length).toBe(3);
+  });
+
+  it("says which answers were cut off at the token limit, the verdict too", async () => {
+    const args = ["some topic", "--rounds", "1", "--judge"];
+    const cut = createDeps({ args, createClient: () => createMockClient("max_tokens").client });
+    expect(await run(cut.deps)).toBe(0);
+    expect(cut.err.map((line) => line.split(" ")[0])).toEqual(["(Proponent", "(Skeptic", "(Moderator"]);
+    expect(cut.err[0]).toContain("500 tokens: this answer is cut off");
+
+    const whole = createDeps({ args });
+    await run(whole.deps);
+    expect(whole.err).toEqual([]);
   });
 
   it("streams turn output through deps.write", async () => {
