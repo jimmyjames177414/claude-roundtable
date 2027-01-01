@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" alt="Node >=18">
 </p>
 
+https://github.com/user-attachments/assets/cbc391c4-11d5-4f17-b589-24e8aa6c44cd
+
+<p align="center"><sub>83 seconds: one Claude argues for a plan, a second one finds the hole in it, a third one rules. The debate shown is the written example below, not a recorded run. The voices are computer-made.</sub></p>
+
 Ask a model for its opinion and you get a balanced answer: three points for, three
 points against, "it depends on your use case." That answer is useless because nothing in
 it is trying to win. This runs the same question as a fight instead. The Skeptic's job is
