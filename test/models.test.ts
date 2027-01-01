@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveModel, isPlausibleModelId, DEFAULT_MODEL, FAST_MODEL, CliError } from "../src/models";
+import { resolveModel, isPlausibleModelId, supportsEffort, DEFAULT_MODEL, FAST_MODEL, CliError } from "../src/models";
 
 describe("resolveModel", () => {
   it("returns the default model when no flags are given", () => {
@@ -40,5 +40,27 @@ describe("isPlausibleModelId", () => {
     expect(isPlausibleModelId("gpt-4o")).toBe(false);
     expect(isPlausibleModelId("")).toBe(false);
     expect(isPlausibleModelId("llama-3")).toBe(false);
+  });
+});
+
+describe("supportsEffort", () => {
+  it("is false for the older models that have no effort setting", () => {
+    for (const id of [
+      FAST_MODEL,
+      "claude-haiku-4-5",
+      "claude-sonnet-4-5-20250929",
+      "claude-opus-4-1-20250805",
+      "claude-opus-4-20250514",
+      "claude-sonnet-4-0",
+      "claude-3-5-haiku-20241022",
+    ]) {
+      expect(supportsEffort(id), id).toBe(false);
+    }
+  });
+
+  it("is true for the default model and for newer ones", () => {
+    for (const id of [DEFAULT_MODEL, "claude-opus-4-5-20251101", "claude-sonnet-4-6", "claude-haiku-5-5", "claude-opus-5-6"]) {
+      expect(supportsEffort(id), id).toBe(true);
+    }
   });
 });

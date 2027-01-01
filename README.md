@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" alt="Node >=18">
 </p>
 
+https://github.com/user-attachments/assets/cbc391c4-11d5-4f17-b589-24e8aa6c44cd
+
+<p align="center"><sub>83 seconds: one Claude argues for a plan, a second one finds the hole in it, a third one rules. The debate shown is the written example below, not a recorded run. The voices are computer-made.</sub></p>
+
 Ask a model for its opinion and you get a balanced answer: three points for, three
 points against, "it depends on your use case." That answer is useless because nothing in
 it is trying to win. This runs the same question as a fight instead. The Skeptic's job is
@@ -119,8 +123,11 @@ that gets rebuilt and resent each time.
 
 That makes the cost trivially predictable: `rounds × 2` calls, plus one more with
 `--judge`. The default `--rounds 3 --judge` is seven calls, each capped at 500 output
-tokens and requested at low effort. It also means the state you can see on screen is the
-entire state that exists. Kill it halfway and nothing is left behind.
+tokens and requested at low effort (Haiku 4.5, the `--fast` model, has no effort setting, so
+there it is left out). Thinking counts toward the cap; when an answer runs into it, a line
+below the answer says so.
+
+The state you can see on screen is the entire state that exists. Kill it halfway and nothing is left behind.
 
 Output streams token by token, one colour per speaker: persona A cyan, persona B magenta,
 Moderator bold green.

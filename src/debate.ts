@@ -1,7 +1,7 @@
-import { CliError } from "./models";
+import { CliError, supportsEffort } from "./models";
 
 export const MODERATOR = "Moderator";
-const MAX_TOKENS = 500;
+export const MAX_TOKENS = 500;
 
 export interface TranscriptEntry {
   speaker: string;
@@ -39,7 +39,7 @@ export interface RunDebateOptions {
 export interface DebateCallbacks {
   onTurnStart?: (speaker: string) => void;
   onText?: (speaker: string, chunk: string) => void;
-  onTurnEnd?: (speaker: string, fullText: string) => void;
+  onTurnEnd?: (speaker: string, fullText: string, cutOff: boolean) => void;
 }
 
 export interface RunDebateResult {
@@ -103,13 +103,13 @@ async function streamTurn(
   system: string,
   userContent: string,
   onText?: (chunk: string) => void,
-): Promise<string> {
+): Promise<{ text: string; cutOff: boolean }> {
   const stream = client.messages.stream({
     model,
     max_tokens: MAX_TOKENS,
     system,
     messages: [{ role: "user", content: userContent }],
-    output_config: { effort: "low" },
+    ...(supportsEffort(model) && { output_config: { effort: "low" as const } }),
   });
 
   let full = "";
@@ -118,8 +118,8 @@ async function streamTurn(
     onText?.(chunk);
   });
 
-  await stream.finalMessage();
-  return full;
+  const message = (await stream.finalMessage()) as { stop_reason?: string | null };
+  return { text: full, cutOff: message.stop_reason === "max_tokens" };
 }
 
 export async function runDebate(
@@ -139,11 +139,11 @@ export async function runDebate(
       callbacks.onTurnStart?.(speaker);
       const system = buildPersonaSystemPrompt(speaker, opponent, topic);
       const userContent = `Topic: "${topic}"\n\nTranscript so far:\n${formatTranscript(transcript)}\n\nNow speak as "${speaker}".`;
-      const text = await streamTurn(client, model, system, userContent, (chunk) =>
+      const { text, cutOff } = await streamTurn(client, model, system, userContent, (chunk) =>
         callbacks.onText?.(speaker, chunk),
       );
       transcript.push({ speaker, text });
-      callbacks.onTurnEnd?.(speaker, text);
+      callbacks.onTurnEnd?.(speaker, text, cutOff);
     }
   }
 
@@ -152,10 +152,11 @@ export async function runDebate(
     callbacks.onTurnStart?.(MODERATOR);
     const system = buildModeratorSystemPrompt(topic);
     const userContent = `Topic: "${topic}"\n\nFull transcript:\n${formatTranscript(transcript)}\n\nRender your verdict now.`;
-    verdict = await streamTurn(client, model, system, userContent, (chunk) =>
+    const { text, cutOff } = await streamTurn(client, model, system, userContent, (chunk) =>
       callbacks.onText?.(MODERATOR, chunk),
     );
-    callbacks.onTurnEnd?.(MODERATOR, verdict);
+    verdict = text;
+    callbacks.onTurnEnd?.(MODERATOR, text, cutOff);
   }
 
   return { transcript, verdict };

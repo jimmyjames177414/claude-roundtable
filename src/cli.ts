@@ -2,7 +2,7 @@ import { Command, CommanderError } from "commander";
 import chalk from "chalk";
 import { createRequire } from "node:module";
 import { CliError, resolveModel } from "./models";
-import { parsePersonas, parseRounds, runDebate, type ChatClient } from "./debate";
+import { MAX_TOKENS, parsePersonas, parseRounds, runDebate, type ChatClient } from "./debate";
 
 function getVersion(): string {
   const require = createRequire(import.meta.url);
@@ -92,8 +92,11 @@ export async function run(deps: CliDeps): Promise<number> {
         onText(_speaker, chunk) {
           deps.write(chunk);
         },
-        onTurnEnd() {
+        onTurnEnd(speaker, _fullText, cutOff) {
           deps.write("\n");
+          if (cutOff) {
+            deps.writeError(`(${speaker} reached the limit of ${MAX_TOKENS} tokens: this answer is cut off.)\n`);
+          }
         },
       },
     );

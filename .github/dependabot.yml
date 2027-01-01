@@ -10,6 +10,11 @@ updates:
       # with the user's Node, so a tsup major would drop Node 18 (maintainer kept 18, 2026-11-06).
       - dependency-name: "tsup"
         update-types: ["version-update:semver-major"]
+      # commander 14 needs Node 20, chalk 6 needs Node 22.
+      - dependency-name: "commander"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "chalk"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
